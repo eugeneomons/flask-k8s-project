@@ -1,0 +1,89 @@
+                           ┌──────────────────────────┐
+                           │        User Browser       │
+                           │   flask.local (HTTP/HTTPS)│
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   NGINX Ingress Controller│
+                           │  (Ports 80 / 443 exposed) │
+                           └──────────────┬───────────┘
+                                          │
+                     TLS Termination ─────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │       Ingress Rule        │
+                           │ Host: flask.local         │
+                           │ Path: / → flask-service   │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │     flask-service         │
+                           │   (ClusterIP Service)     │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   Flask Deployment        │
+                           │  Pulls image from Docker  │
+                           │  Connects to Postgres     │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   Docker Hub Registry     │
+                           │ flask-k8s-app:latest      │
+                           └──────────────────────────┘
+
+
+                           ┌──────────────────────────┐
+                           │   Postgres StatefulSet    │
+                           │  1 replica (db pod)       │
+                           │  Stable network identity  │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   PersistentVolumeClaim   │
+                           │   postgres-pvc            │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   PersistentVolume        │
+                           │   (local-path storage)    │
+                           └──────────────────────────┘
+
+
+                           ┌──────────────────────────┐
+                           │   Secret: db-credentials  │
+                           │   POSTGRES_USER           │
+                           │   POSTGRES_PASSWORD       │
+                           │   POSTGRES_DB             │
+                           └──────────────────────────┘
+
+
+                           ┌──────────────────────────┐
+                           │       cert-manager        │
+                           │  Issues TLS certificates  │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   ClusterIssuer (self)    │
+                           │   selfsigned-issuer       │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   Certificate Resource    │
+                           │   flask-cert              │
+                           └──────────────┬───────────┘
+                                          │
+                                          ▼
+                           ┌──────────────────────────┐
+                           │   TLS Secret (flask-tls)  │
+                           │   tls.crt / tls.key       │
+                           └──────────────────────────┘
