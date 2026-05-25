@@ -82,10 +82,7 @@ POSTGRES_PASSWORD=apppass
 SQLAlchemy example:
 
 python
-app.config['SQLALCHEMY_DATABASE_URI'] = (
-    f"postgresql://{os.getenv('POSTGRES_USER')}:{os.getenv('POSTGRES_PASSWORD')}"
-    f"@{os.getenv('POSTGRES_HOST')}:5432/{os.getenv('POSTGRES_DB')}"
-)
+
 🗄️ Postgres Storage
 StatefulSet ensures stable identity
 
